@@ -2,7 +2,7 @@
 
 Archived hackathon prototype by Team On-Sight for FORTEX36 at SRM AP. Students list skills they can teach and want to learn. SkillSync then finds peers who can help, including pairs who can teach each other.
 
-**Aryan Vishnu Rao** maintained the repository, [integrated teammates' changes](https://github.com/aryanraokulkarni03-a11y/skill-sync/pull/5) and [updated project documentation](https://github.com/aryanraokulkarni03-a11y/skill-sync/commit/74addca). This was a team project. The history also credits other contributors and SkillSync Bot.
+**Aryan Vishnu Rao** maintained the repository, [integrated teammates' changes](https://github.com/aryanraokulkarni03-a11y/skillsync/pull/5) and [updated project documentation](https://github.com/aryanraokulkarni03-a11y/skillsync/commit/74addca). This was a team project. The history also credits other contributors and SkillSync Bot.
 
 ## Why the mentor scored 75
 
