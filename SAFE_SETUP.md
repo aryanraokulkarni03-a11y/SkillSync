@@ -51,7 +51,7 @@ uvicorn app.main:app --reload
 
 ### Frontend
 ```bash
-cd skillsync
+cd SkillSync
 npm install
 npm run dev
 ```
