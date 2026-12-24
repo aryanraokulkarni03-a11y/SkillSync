@@ -1,101 +1,50 @@
 # SkillSync
 
-<div align="center">
-  <h3>AI-Powered Peer Learning Network</h3>
-  <p>Connect with the right mentor, master any skill. Powered by GraphRAG.</p>
-  
-  [![Frontend](https://img.shields.io/badge/Frontend-Next.js_14-black?style=flat-square&logo=next.js)](https://nextjs.org)
-  [![Backend](https://img.shields.io/badge/Backend-FastAPI-009688?style=flat-square&logo=fastapi)](https://fastapi.tiangolo.com)
-  [![AI](https://img.shields.io/badge/AI-GraphRAG-blueviolet?style=flat-square)](https://github.com/microsoft/graphrag)
-  [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
-</div>
+Archived hackathon prototype by Team On-Sight for FORTEX36 at SRM AP. Students list skills they can teach and want to learn. SkillSync then finds peers who can help, including pairs who can teach each other.
 
----
+**Aryan Vishnu Rao** maintained the repository, [integrated teammates' changes](https://github.com/aryanraokulkarni03-a11y/SkillSync/pull/5) and [updated project documentation](https://github.com/aryanraokulkarni03-a11y/SkillSync/commit/74addca). This was a team project. The history also credits other contributors and SkillSync Bot.
 
+## Why the mentor scored 75
 
----
-# SkillSync
+In the [synthetic example](backend/tests/test_e2e_integration.py), a third-year CSE student (`u2`) wants to learn machine learning. A fourth-year CSE mentor (`u1`) teaches it and wants to learn React, which the student can teach.
 
-> AI-Powered Peer Learning Network for SRM AP. Built this to solve the problem of finding study partners who actually know what they're doing.
+| Signal | Points |
+| --- | ---: |
+| Mentor proficiency of 5 × 5 | 25 |
+| Mentor is one year ahead | 10 |
+| Both study CSE | 15 |
+| They can exchange skills | 25 |
+| **Total** | **75/100** |
 
-## What this does: 
-> SkillSync uses GraphRAG (graph-based retrieval augmented generation) to match students based on their actual skills, not just what courses they're taking. You tell it what you know and what you want to learn, and it connects you with people who can help or collaborate.
-Main features:
+The [NetworkX graph](backend/app/services/graph_service.py) links each student to the skills they teach or want to learn. The service finds teachers for the requested skill, excludes the learner and sorts by score. The score is capped at 100. The weights reflect design choices. Their effect on learning was never measured. The matching path uses no LLM. Earlier design notes describe a proposed GraphRAG stage.
 
-- Smart matching using knowledge graphs and LLM reasoning
-- Skill-based peer discovery (not just "who's in my class")
-- Event coordination for study sessions and hackathons
-- Peer rating system to keep quality high
+## Replay the match
 
+Run these commands from the repository root with Python 3.11 in a fresh virtual environment. After installing dependencies, the tests use an in-memory graph and FastAPI's test client. No login, MongoDB or API key is required.
 
-## Project Structure 
-
-```
-skillsync/
-├── directives/          # Implementation specs
-│   ├── skillsync.md     # Master overview
-│   ├── auth.md          # Authentication flow
-│   ├── matching.md      # GraphRAG matching logic
-│   ├── events.md        # Event system
-│   └── ratings.md       # Rating mechanism
-│
-├── execution/           # Backend microservices
-│   ├── auth/            # Auth service
-│   ├── graphrag/        # AI matching engine
-│   ├── events/          # Event management
-│   └── ratings/         # Rating system
-│
-├── frontend/            # Next.js application
-├── graphrag/            # Python GraphRAG service
-├── .tmp/                # Temporary files
-├── docs/                # Additional documentation
-└── .env.example         # Environment variables template             
+```sh
+cd backend
+python -m pip install -r requirements.txt
+python -m pytest -q -s tests/test_e2e_integration.py -k demo_mentor
+python -m pytest -q
 ```
 
-## Tech Stack - MERN & other requisites
+The first test prints this result.
 
-| Layer | Technology |
-|-------|------------|
-| Frontend | Next.js 14, TypeScript, Tailwind, shadcn/ui |
-| Backend | Node.js, Express.js, MongoDB |
-| AI | Groq (Llama 3.3), NetworkX, LangChain.js |
-| Auth | NextAuth.js, JWT |
-| Deploy | Vercel, MongoDB Atlas, Railway |
-
-
-## Environment Variables
-
-Create `.env` file:
-
-```env
-# MongoDB
-MONGODB_URI=mongodb+srv://...
-
-# NextAuth
-NEXTAUTH_SECRET=your-secret
-NEXTAUTH_URL=http://localhost:3000
-
-# Groq
-GROQ_API_KEY=gsk_...
-
-# Email (for OTP)
-EMAIL_SERVER=smtp://...
-EMAIL_FROM=noreply@skillsync.app
+```text
+u2 -> u1: Machine Learning, 75/100, exchange: React
 ```
 
-You'll need:
-> MongoDB Atlas account (free tier works)
-> , Groq API key (free, sign up at console.groq.com)
-> , SMTP server for sending verification emails
+To explore the endpoints, start `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000` from `backend/` with `MONGODB_URI` unset. Open [the local API docs](http://127.0.0.1:8000/docs), run `POST /demo/seed`, then send this body to `POST /match/find`.
 
-## Current Status
-This  is a working prototype built for SRM AP. The matching algorithm is solid, but there's room for optimization. Event coordination works, ratings system is functional.
-Known issues:
+```json
+{"user_id": "u2", "skill_name": "Machine Learning", "limit": 1}
+```
 
-> GraphRAG responses can be slow with large user bases (working on caching)
-> , Need better error handling on the frontend
-> , Mobile experience could use polish
+## Frontend and limits
 
+The [frontend](frontend/) uses Next.js 16.1.6, React 19, TypeScript and NextAuth. With Node 22.24.0, run `npm ci`, `npm run lint`, `npm run build` and `npm run dev` from `frontend/`. Open [localhost:3000](http://localhost:3000). Some screens use sample data when the API is unavailable.
 
-Made by On-Sight for FORTEX36 !
-|
+Demo login is disabled by default. For an isolated local trial, configure the optional account in [backend/.env.example](backend/.env.example) via an ignored `backend/.env` and use the [frontend template](.env.example) for `frontend/.env.local`. Generate fresh local secrets. Keep this prototype on loopback with fictional records. The API exposes unauthenticated demo and graph actions.
+
+The original project reports, deployment notes and directives describe the hackathon build and earlier plans. The tested setup above replaces those instructions.
