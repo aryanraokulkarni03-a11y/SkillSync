@@ -176,6 +176,8 @@ class GraphService:
             return []
 
         seeker_node = f"user:{seeker_id}"
+        if seeker_node not in self.G:
+            return []
         matches = []
         
         # 2. Optimization: Use graph predecessors to find potential mentors

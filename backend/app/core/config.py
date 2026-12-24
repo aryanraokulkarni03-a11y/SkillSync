@@ -1,11 +1,10 @@
-import os
-from pydantic_settings import BaseSettings
-from dotenv import load_dotenv
+import secrets
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 import logging
 import json
 import sys
 
-load_dotenv()
 
 class JSONFormatter(logging.Formatter):
     def format(self, record):
@@ -24,17 +23,19 @@ class JSONFormatter(logging.Formatter):
         return json.dumps(log_obj)
 
 class Settings(BaseSettings):
-    MONGODB_URI: str = os.getenv("MONGODB_URI")
-    API_TITLE: str = "SkillSync GraphRAG API"
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    MONGODB_URI: str = ""
+    API_TITLE: str = "SkillSync peer matching API"
     API_VERSION: str = "1.0.0"
-    CORS_ORIGINS: list = os.getenv("CORS_ORIGINS", "*").split(",")
-    LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
-    SECRET_KEY: str = os.getenv("SECRET_KEY", "09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7")
+    CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
+    LOG_LEVEL: str = "INFO"
+    # A local reviewer can use matching without configuring authentication.
+    SECRET_KEY: str = Field(default_factory=lambda: secrets.token_urlsafe(32), min_length=32, repr=False)
+    DEMO_EMAIL: str = ""
+    DEMO_PASSWORD: str = Field(default="", repr=False)
     ALGORITHM: str = "HS256"
 
-    class Config:
-        env_file = ".env"
-        extra = "ignore"
 
 settings = Settings()
 

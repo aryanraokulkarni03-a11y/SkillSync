@@ -15,15 +15,14 @@ class Database:
         uri = settings.MONGODB_URI
         if uri:
             try:
-                masked_uri = uri[:15] + "..."
-                logger.info(f"Attempting connection to: {masked_uri}")
+                logger.info("Connecting to MongoDB")
                 cls.client = AsyncIOMotorClient(uri)
                 cls.db = cls.client.get_database("skillsync")
                 # Force a check
                 await cls.db.command('ping')
                 logger.info("Connected to MongoDB Successfully!")
-            except Exception as e:
-                logger.error(f"Failed to connect to MongoDB: {e}")
+            except Exception:
+                logger.error("MongoDB connection failed. Using demo mode.")
                 cls.db = None # Ensure it is None if failed
         else:
             logger.warning("MONGODB_URI not found in settings. Running in demo mode.")
@@ -37,7 +36,7 @@ db = Database()
 
 async def fetch_graph_data() -> Tuple[List[User], List[Skill]]:
     """Fetch all necessary data from MongoDB to build the graph"""
-    if not db.db:
+    if db.db is None:
         # Return empty lists or handle demo mode gracefully elsewhere
         # Ideally we might raise an error if strict, but let's return empty for now or check in caller
         return [], []

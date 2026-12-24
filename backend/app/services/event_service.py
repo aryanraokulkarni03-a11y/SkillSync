@@ -18,7 +18,7 @@ class EventService:
 
     async def get_all(self) -> List[Event]:
         """Get all events"""
-        if self.collection:
+        if self.collection is not None:
             cursor = self.collection.find({})
             docs = await cursor.to_list(length=1000)
             # Remove _id and convert to Event
@@ -27,7 +27,7 @@ class EventService:
 
     async def get_by_id(self, event_id: str) -> Optional[Event]:
         """Get single event by ID"""
-        if self.collection:
+        if self.collection is not None:
             doc = await self.collection.find_one({"id": event_id})
             if doc:
                 doc.pop("_id", None)
@@ -41,7 +41,7 @@ class EventService:
 
     async def create(self, event: Event) -> Event:
         """Create a new event"""
-        if self.collection:
+        if self.collection is not None:
             existing = await self.collection.find_one({"id": event.id})
             if existing:
                 raise ValueError("Event ID already exists")
@@ -58,7 +58,7 @@ class EventService:
 
     async def register_user(self, event_id: str, user_id: str) -> bool:
         """Register a user for an event"""
-        if self.collection:
+        if self.collection is not None:
             event_doc = await self.collection.find_one({"id": event_id})
             if not event_doc:
                 raise ValueError("Event not found")

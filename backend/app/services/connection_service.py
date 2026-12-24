@@ -16,7 +16,7 @@ class ConnectionService:
 
     async def create(self, request: ConnectionRequestStatus) -> ConnectionRequestStatus:
         """Create a connection request"""
-        if self.collection:
+        if self.collection is not None:
             await self.collection.insert_one(request.model_dump())
             return request
 
@@ -25,7 +25,7 @@ class ConnectionService:
 
     async def get_by_user(self, user_id: str) -> dict:
         """Get incoming and outgoing requests for a user"""
-        if self.collection:
+        if self.collection is not None:
             # Query incoming and outgoing separately or together
             incoming_cursor = self.collection.find({"to_user_id": user_id})
             outgoing_cursor = self.collection.find({"from_user_id": user_id})
@@ -45,7 +45,7 @@ class ConnectionService:
 
     async def update_status(self, request_id: str, status: str) -> bool:
         """Update request status (accepted/rejected)"""
-        if self.collection:
+        if self.collection is not None:
             result = await self.collection.update_one(
                 {"id": request_id},
                 {"$set": {"status": status}}

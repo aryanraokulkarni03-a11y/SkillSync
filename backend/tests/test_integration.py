@@ -1,16 +1,8 @@
-"""
-SkillSync GraphRAG Integration Tests
-Tests all API endpoints with real HTTP requests
-"""
-
-import sys
-import os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+"""In-process API tests with the in-memory demo graph."""
 
 import pytest
 from fastapi.testclient import TestClient
 from app.main import app
-from app.models import User, Skill, UserSkill
 
 client = TestClient(app)
 
@@ -49,7 +41,7 @@ class TestDemoData:
         assert response.status_code == 200
         data = response.json()
         assert data["message"] == "Demo data seeded"
-        assert data["users"] == 5
+        assert data["users"] == 6
         assert data["skills"] == 10
         assert data["graph_nodes"] > 0
         assert data["graph_edges"] > 0
@@ -61,7 +53,7 @@ class TestDemoData:
         # Check stats
         response = client.get("/stats")
         data = response.json()
-        assert data["total_users"] == 5
+        assert data["total_users"] == 6
         assert data["total_skills"] == 10
 
 

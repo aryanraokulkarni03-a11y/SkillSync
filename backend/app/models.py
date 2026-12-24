@@ -25,7 +25,7 @@ class User(BaseModel):
 class MatchRequest(BaseModel):
     user_id: str
     skill_name: str
-    limit: int = 5
+    limit: int = Field(default=5, ge=1)
 
 class MatchResult(BaseModel):
     user_id: str

@@ -1,25 +1,19 @@
-from app.main import app, event_service, session_service, connection_service
-from app.services.graph_service import graph_service
-import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
 
 client = TestClient(app)
 
+
 class TestNewEndpoints:
-    
     def setup_method(self):
-        # Reset data before each test
-        graph_service.G.clear()
-        event_service.events = []
-        session_service.sessions = []
-        connection_service.requests = []
-        # Re-seed for consistency
-        client.post("/demo/seed")
+        assert client.post("/demo/seed").status_code == 200
 
     def test_user_registration_flow(self):
         # 1. Register User
         payload = {
             "name": "Integration Test User",
-            "email": "test@srmap.edu.in",
+            "email": "tester@example.org",
             "year": 1,
             "branch": "CSE"
         }

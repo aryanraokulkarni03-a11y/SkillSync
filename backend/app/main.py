@@ -1,14 +1,11 @@
-"""
-SkillSync GraphRAG Microservice
-AI-powered peer matching using knowledge graphs
-"""
+"""SkillSync graph-based peer matching API."""
 
 from fastapi import FastAPI, HTTPException, Response, status, Depends
 from fastapi.security import OAuth2PasswordBearer
 from fastapi.middleware.cors import CORSMiddleware
-from typing import Optional
 from contextlib import asynccontextmanager
 import logging
+import secrets
 
 # Local modules
 from .core.config import settings, setup_logging
@@ -19,17 +16,16 @@ from .services.event_service import EventService
 from .services.session_service import SessionService
 from .services.connection_service import ConnectionService
 from .core.auth import create_access_token, decode_access_token
-from .models import User, Skill, UserSkill, MatchRequest, MatchResult, GraphStats, Event, Session, UserRegisterRequest, UserUpdateRequest, SkillUpdateRequest, SessionBookRequest, ConnectionRequest, ConnectionRequestStatus, LoginRequest
+from .models import (
+    User, Skill, UserSkill, MatchRequest, MatchResult, GraphStats, Event, Session,
+    UserRegisterRequest, UserUpdateRequest, SkillUpdateRequest, SessionBookRequest,
+    ConnectionRequest, ConnectionRequestStatus, LoginRequest
+)
 
 # Initialize Services
 event_service = EventService()
 session_service = SessionService()
 connection_service = ConnectionService()
-from .models import (
-    User, Skill, UserSkill, MatchRequest, MatchResult, GraphStats, Event, Session,
-    UserRegisterRequest, UserUpdateRequest, SkillUpdateRequest, SessionBookRequest,
-    ConnectionRequest, ConnectionRequestStatus
-)
 
 # Configure Logging
 setup_logging()
@@ -39,11 +35,11 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
-    logger.info("Starting up GraphRAG Service...")
+    logger.info("Starting up SkillSync API...")
     await db.connect()
     yield
     # Shutdown
-    logger.info("Shutting down GraphRAG Service...")
+    logger.info("Shutting down SkillSync API...")
     await db.close()
 
 app = FastAPI(
@@ -61,7 +57,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login", auto_error=False) # 
 # CORS Configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
+    allow_origins=[origin.strip() for origin in settings.CORS_ORIGINS.split(",")],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -73,7 +69,7 @@ app.add_middleware(
 @app.get("/")
 async def root():
     return {
-        "message": "SkillSync GraphRAG API",
+        "message": "SkillSync peer matching API",
         "status": "running",
         "db_connected": db.db is not None
     }
@@ -115,7 +111,7 @@ async def get_stats():
 async def sync_graph():
     """Sync graph with MongoDB data"""
     try:
-        if not db.db:
+        if db.db is None:
             return {"status": "demo_mode", "message": "No DB connection, utilizing in-memory/demo data only"}
             
         users, skills = await fetch_graph_data()
@@ -176,30 +172,25 @@ async def get_user_connections(user_id: str):
 
 # ============== USER MANAGEMENT ==============
 
-# ============== USER MANAGEMENT ==============
-
 @app.post("/auth/login", response_model=dict)
 async def login_for_access_token(form_data: LoginRequest):
-    """Login and get JWT token"""
-    
-    # STRICT HACKATHON LOGIN CHECK
-    ALLOWED_EMAIL = "kushaan_parekh@srmap.edu.in"
-    ALLOWED_PASS = "kushaan1234"
+    """Sign in with the optional local demo account."""
+    if not settings.DEMO_EMAIL or not settings.DEMO_PASSWORD:
+        raise HTTPException(status_code=503, detail="Demo login is disabled")
 
-    if form_data.username != ALLOWED_EMAIL or form_data.password != ALLOWED_PASS:
-         raise HTTPException(
+    if form_data.username != settings.DEMO_EMAIL or not secrets.compare_digest(
+        form_data.password.encode(), settings.DEMO_PASSWORD.encode()
+    ):
+        raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Access Denied. Invalid credentials.",
+            detail="Invalid credentials",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    
-    # If credentials match, proceed (find user or mock)
-    user_id = "demo_kushaan"
-    username = "Kushaan Parekh"
-    
+
+    user_id = "demo"
+    username = "Demo Student"
     for user in graph_service.users:
         if user.email == form_data.username:
-            user_found = user
             user_id = user.id
             username = user.name
             break
@@ -215,7 +206,7 @@ async def login_for_access_token(form_data: LoginRequest):
             "id": user_id,
             "name": username,
             "email": form_data.username,
-            "avatar": f"https://api.dicebear.com/7.x/initials/svg?seed={username}"
+            "avatar": "/default-avatar.png"
         }
     }
 
@@ -685,4 +676,4 @@ async def seed_demo_data():
 if __name__ == "__main__":
     import uvicorn
     # Hot reload disabled by default in production, but enabled here for dev
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("app.main:app", host="127.0.0.1", port=8000, reload=True)
