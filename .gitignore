@@ -6,6 +6,7 @@
 # Dependencies
 node_modules/
 venv/
+.venv/
 env/
 __pycache__/
 
@@ -13,7 +14,12 @@ __pycache__/
 .next/
 dist/
 build/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo
+backend/test_output*.txt
+backend/ruff_output.txt
 
 # IDEs and System
 .vscode/
