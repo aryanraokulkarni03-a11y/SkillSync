@@ -158,7 +158,7 @@ export default function LeaderboardPage() {
             rating: 4.5 + (entry.total_proficiency / 100) * 0.5, // Derived estimate
             badges: Math.floor(entry.score / 200),
             streak: Math.floor(entry.score / 150),
-            trend: `+${Math.floor(Math.random() * 15 + 5)}%`,
+            trend: "—", // The API has no trend history.
             isCurrentUser: entry.user_id === currentUserId
         }))
         : MOCK_LEADERBOARD;

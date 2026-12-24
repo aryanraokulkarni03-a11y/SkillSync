@@ -20,7 +20,6 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import DefaultAvatar from "@/components/DefaultAvatar";
 import ClickableAvatar from "@/components/ClickableAvatar";
 import { useData } from "@/components/DataProvider";
@@ -146,7 +145,6 @@ const activityFeed = [
 ];
 
 function DashboardContent() {
-  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const { backendConnected, events, currentUserId } = useData();
 

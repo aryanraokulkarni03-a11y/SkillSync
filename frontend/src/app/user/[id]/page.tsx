@@ -30,12 +30,6 @@ import { getUserByName } from "@/lib/users";
 import { useData } from "@/components/DataProvider";
 import BackendStatus from "@/components/BackendStatus";
 
-const currentUserProfile = {
-    name: "Kushaan Parekh",
-    avatar: "KP",
-    department: "CSE"
-};
-
 // Helper functions for skill levels
 const getLevelFromPercentage = (percentage: number): string => {
     if (percentage <= 20) return "Beginner";
@@ -45,7 +39,7 @@ const getLevelFromPercentage = (percentage: number): string => {
     return "Expert";
 };
 
-function UserProfilePageContent({ params: _params }: { params: { id: string } }) {
+function UserProfilePageContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const { currentUserName } = useData();
@@ -304,10 +298,10 @@ function UserProfilePageContent({ params: _params }: { params: { id: string } })
     );
 }
 
-export default function UserProfilePage(props: { params: { id: string } }) {
+export default function UserProfilePage() {
     return (
         <Suspense fallback={<div className="min-h-screen bg-black flex items-center justify-center text-white">Loading profile...</div>}>
-            <UserProfilePageContent {...props} />
+            <UserProfilePageContent />
         </Suspense>
     );
 }

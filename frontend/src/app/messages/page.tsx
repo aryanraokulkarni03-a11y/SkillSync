@@ -1,12 +1,11 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
 import {
     Sparkles,
     Users,
     User,
     ChevronDown,
-    Send, MoreVertical, Phone, Video, Search, ArrowLeft, Reply, Pencil, Copy, Trash2, X, Paperclip, Calendar, Trophy, TrendingUp, MessageSquare
+    Send, Search, Reply, Pencil, Copy, Trash2, X, Paperclip, Calendar, Trophy, TrendingUp, MessageSquare
 } from "lucide-react";
 import Link from "next/link";
 import { useState, useRef, useEffect, Suspense } from "react";
@@ -90,48 +89,30 @@ function MessagesPageContent() {
     const searchParams = useSearchParams();
     const [searchQuery, setSearchQuery] = useState("");
     const [conversations, setConversations] = useState(initialConversations);
-    const [selectedConversation, setSelectedConversation] = useState(conversations[0]);
-    const [draftConversation, setDraftConversation] = useState<typeof initialConversations[0] | null>(null);
+    const userId = searchParams.get("userId");
+    const userName = searchParams.get("userName");
+    const userAvatar = searchParams.get("userAvatar");
+    const existing = initialConversations.find(conv => conv.name === userName);
+    const draft = userId && userName && userAvatar && !existing ? {
+        id: Math.max(...initialConversations.map(conv => conv.id)) + 1,
+        name: userName,
+        avatar: userAvatar,
+        lastMessage: "Start a conversation",
+        time: "Just now",
+        online: true,
+    } : null;
+    const [selectedConversation, setSelectedConversation] = useState(existing ?? draft ?? conversations[0]);
+    const [draftConversation, setDraftConversation] = useState(draft);
     const [messagesByConversation, setMessagesByConversation] = useState(initialMessagesByConversation);
     const [newMessage, setNewMessage] = useState("");
     const [openMenuId, setOpenMenuId] = useState<number | null>(null);
+    const [allowSharedDelete, setAllowSharedDelete] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [messageToDelete, setMessageToDelete] = useState<Message | null>(null);
     const [replyingTo, setReplyingTo] = useState<Message | null>(null);
     const [editingMessage, setEditingMessage] = useState<Message | null>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
-
-    // Handle new conversation from query params
-    useEffect(() => {
-        const userId = searchParams.get('userId');
-        const userName = searchParams.get('userName');
-        const userAvatar = searchParams.get('userAvatar');
-
-        if (userId && userName && userAvatar) {
-            const existingConv = conversations.find(conv => conv.name === userName);
-
-            if (existingConv) {
-                // If conversation exists, just select it and clear draft
-                setSelectedConversation(existingConv);
-                setDraftConversation(null);
-            } else {
-                // Create draft conversation (not added to sidebar yet)
-                const newConv = {
-                    id: parseInt(userId),
-                    name: userName,
-                    avatar: userAvatar,
-                    lastMessage: "Start a conversation",
-                    time: "Just now",
-                    online: true
-                };
-                setDraftConversation(newConv);
-                setSelectedConversation(newConv);
-                // Initialize empty message array for this conversation
-                setMessagesByConversation(prev => ({ ...prev, [newConv.id]: [] }));
-            }
-        }
-    }, [searchParams]);
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -202,7 +183,7 @@ function MessagesPageContent() {
     };
 
     const handleDeleteForEveryone = () => {
-        if (messageToDelete) {
+        if (messageToDelete && canDeleteForEveryone(messageToDelete)) {
             setMessagesByConversation(prev => ({
                 ...prev,
                 [selectedConversation.id]: prev[selectedConversation.id].map(msg =>
@@ -233,6 +214,7 @@ function MessagesPageContent() {
     };
 
     const handleDelete = (message: Message) => {
+        setAllowSharedDelete(canDeleteForEveryone(message));
         setMessageToDelete(message);
         setShowDeleteModal(true);
         closeMenu();
@@ -266,7 +248,7 @@ function MessagesPageContent() {
                     <div className="bg-[#1A1A1A] rounded-xl p-5 w-72 border border-border" onClick={e => e.stopPropagation()}>
                         <h3 className="text-lg font-semibold mb-4">Delete message?</h3>
                         <div className="space-y-1">
-                            {messageToDelete && canDeleteForEveryone(messageToDelete) && (
+                            {messageToDelete && allowSharedDelete && (
                                 <button onClick={handleDeleteForEveryone} className="w-full py-3 px-4 text-left text-red-400 hover:bg-secondary/50 rounded-lg">
                                     Delete for everyone
                                 </button>

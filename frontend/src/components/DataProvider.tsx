@@ -140,24 +140,12 @@ export function DataProvider({ children }: DataProviderProps) {
     const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>(MOCK_LEADERBOARD);
     const [trendingSkills, setTrendingSkills] = useState<TrendingSkill[]>(MOCK_TRENDING);
 
-    // Current user (MVP: demo user)
-    // Current user
-    const [currentUserId, setCurrentUserId] = useState('u1');
-    const [currentUserName, setCurrentUserName] = useState('Kushaan Parekh');
-
-    // Auth integration
-    useEffect(() => {
-        if (sessionStatus === 'authenticated' && session?.user) {
-            const user = session.user as any;
-            if (user.accessToken) setApiToken(user.accessToken);
-            if (user.id) setCurrentUserId(user.id);
-            if (user.name) setCurrentUserName(user.name);
-            refreshData();
-        } else if (sessionStatus === 'unauthenticated') {
-            setApiToken(null);
-            // Optionally reset to demo user or guest
-        }
-    }, [session, sessionStatus]);
+    const user = session?.user as (NonNullable<typeof session>["user"] & {
+        accessToken?: string;
+        id?: string;
+    }) | undefined;
+    const currentUserId = user?.id ?? "u1";
+    const currentUserName = user?.name ?? "Demo Student";
 
     // Check backend health and load data
     const refreshData = useCallback(async () => {
@@ -199,8 +187,10 @@ export function DataProvider({ children }: DataProviderProps) {
 
     // Initial load
     useEffect(() => {
-        refreshData();
-    }, [refreshData]);
+        if (sessionStatus === "loading") return;
+        setApiToken(user?.accessToken ?? null);
+        void refreshData();
+    }, [refreshData, sessionStatus, user?.accessToken]);
 
     // Find matches
     const findMatches = useCallback(async (skillName: string): Promise<MatchResult[]> => {

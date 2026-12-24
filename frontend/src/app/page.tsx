@@ -34,7 +34,7 @@ const features = [
   {
     icon: Network,
     title: "Smart Matching",
-    description: "AI-powered GraphRAG finds your perfect learning partner based on skills and interests"
+    description: "Find peers who teach a skill you want to learn"
   },
   {
     icon: Users,

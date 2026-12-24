@@ -171,7 +171,7 @@ export default function MatchesPage() {
     const [displayMatches, setDisplayMatches] = useState<DisplayMatch[]>(MOCK_MATCHES);
     const [isSearching, setIsSearching] = useState(false);
 
-    const { backendConnected, findMatches, sendConnection, currentUserName, currentUserId } = useData();
+    const { backendConnected, findMatches, sendConnection, currentUserName } = useData();
 
     // Fetch matches when component loads or search changes
     useEffect(() => {
@@ -210,7 +210,7 @@ export default function MatchesPage() {
         return () => clearTimeout(debounce);
     }, [searchQuery, backendConnected, findMatches]);
 
-    const handleConnect = async (id: string, matchName: string) => {
+    const handleConnect = async (id: string) => {
         if (!connectedIds.includes(id)) {
             // Try to send real connection request
             if (backendConnected) {
@@ -332,7 +332,7 @@ export default function MatchesPage() {
                         <h1 className="text-3xl font-bold mb-2">Find Your Match</h1>
                         <p className="text-muted-foreground">
                             {backendConnected
-                                ? "AI-powered recommendations based on your skills"
+                                ? "Mentor suggestions based on your skills"
                                 : "Showing demo matches (backend offline)"}
                         </p>
                     </motion.div>
@@ -413,7 +413,7 @@ export default function MatchesPage() {
                                                     ? "bg-muted text-muted-foreground cursor-default border-border"
                                                     : "border-border text-foreground hover:bg-muted"
                                                     }`}
-                                                onClick={() => handleConnect(match.id, match.name)}
+                                                onClick={() => handleConnect(match.id)}
                                                 disabled={connectedIds.includes(match.id)}
                                             >
                                                 {connectedIds.includes(match.id) ? "Request Sent" : "Connect"}

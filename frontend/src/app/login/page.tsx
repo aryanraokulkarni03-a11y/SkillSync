@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, GraduationCap, Mail, Sparkles, Lock } from "lucide-react";
+import { ArrowRight, GraduationCap, Mail, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -18,10 +18,6 @@ export default function LoginPage() {
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!email.endsWith("@srmap.edu.in")) {
-            alert("Please use your SRM AP email (@srmap.edu.in)");
-            return;
-        }
         setIsLoading(true);
 
         const result = await signIn("credentials", {
@@ -46,29 +42,6 @@ export default function LoginPage() {
 
             <div className="relative z-10 flex flex-col md:flex-row items-stretch gap-8 max-w-5xl w-full justify-center">
 
-                {/* Trial Credentials Note - Left Side */}
-                <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    className="flex-1 md:max-w-xs bg-secondary/30 backdrop-blur-md border border-border p-6 rounded-2xl flex flex-col justify-center shadow-xl"
-                >
-                    <div className="flex items-center gap-2 mb-4 text-primary">
-                        <Sparkles className="w-5 h-5" />
-                        <h3 className="font-semibold text-lg">Trial Access</h3>
-                    </div>
-                    <div className="space-y-4 bg-black/40 p-5 rounded-xl border border-white/10 font-mono text-sm leading-relaxed">
-                        <div>
-                            <p className="text-muted-foreground text-xs uppercase tracking-wider mb-1.5">Trial Email ID</p>
-                            <p className="text-white font-medium select-all break-all">kushaan_parekh@srmap.edu.in</p>
-                        </div>
-                        <div className="h-px bg-white/10" />
-                        <div>
-                            <p className="text-muted-foreground text-xs uppercase tracking-wider mb-1.5">Trial Password</p>
-                            <p className="text-white font-medium select-all">kushaan1234</p>
-                        </div>
-                    </div>
-                </motion.div>
-
                 {/* Login Form - Right Side */}
                 <motion.div
                     initial={{ opacity: 0, x: 20 }}
@@ -90,7 +63,7 @@ export default function LoginPage() {
                             <CardHeader className="text-center pb-2 pt-8 px-8">
                                 <CardTitle className="text-2xl font-bold text-foreground">Welcome Back!</CardTitle>
                                 <CardDescription className="text-sm text-muted-foreground/70">
-                                    Sign in with your <span className="text-primary">SRM AP</span> email to continue
+                                    Use the demo account configured on your local server.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="pt-6 px-8 pb-8">
@@ -102,7 +75,7 @@ export default function LoginPage() {
                                             <Input
                                                 id="email"
                                                 type="email"
-                                                placeholder="yourname@srmap.edu.in"
+                                                placeholder="learner@example.org"
                                                 value={email}
                                                 onChange={(e) => setEmail(e.target.value)}
                                                 className="pl-12 py-5 bg-secondary/50 border-border focus:border-primary/40 focus:ring-0"
@@ -149,7 +122,7 @@ export default function LoginPage() {
                                 <div className="mt-6 pt-6 border-t border-border">
                                     <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
                                         <GraduationCap className="w-4 h-4 text-primary" />
-                                        <span>Exclusive for SRM AP Students</span>
+                                        <span>Archived SRM AP prototype</span>
                                     </div>
                                 </div>
                             </CardContent>

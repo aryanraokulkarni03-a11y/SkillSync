@@ -22,7 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import DefaultAvatar from "@/components/DefaultAvatar";
 import {
     Radar,
@@ -115,8 +115,8 @@ const skillLevels = ["Beginner", "Foundational", "Intermediate", "Advanced", "Ex
 
 export default function ProfilePage() {
     const [isEditing, setIsEditing] = useState(false);
-    const [skillsHave, setSkillsHave] = useState(initialSkillsHave);
-    const [skillsWant, setSkillsWant] = useState(initialSkillsWant);
+    const [editedHave, setSkillsHave] = useState<typeof initialSkillsHave | null>(null);
+    const [editedWant, setSkillsWant] = useState<typeof initialSkillsWant | null>(null);
     const [markedForDeletionHave, setMarkedForDeletionHave] = useState<string[]>([]);
     const [markedForDeletionWant, setMarkedForDeletionWant] = useState<string[]>([]);
 
@@ -154,26 +154,12 @@ export default function ProfilePage() {
         return MOCK_USER_PROFILE;
     }, [backendConnected, userData, sessions]);
 
-    // Update skills from backend data when available
-    useEffect(() => {
-        if (backendConnected && userData?.skills) {
-            const teachingSkills = userData.skills.filter(s => !s.is_learning);
-            const learningSkills = userData.skills.filter(s => s.is_learning);
-
-            if (teachingSkills.length > 0) {
-                setSkillsHave(teachingSkills.map(s => ({
-                    name: s.skill_name,
-                    level: s.proficiency
-                })));
-            }
-            if (learningSkills.length > 0) {
-                setSkillsWant(learningSkills.map(s => ({
-                    name: s.skill_name,
-                    level: s.proficiency
-                })));
-            }
-        }
-    }, [backendConnected, userData]);
+    // Use server skills until the student makes a local edit.
+    const skills = backendConnected ? userData?.skills ?? [] : [];
+    const teaching = skills.filter(s => s.is_teaching).map(s => ({ name: s.skill_name, level: s.proficiency * 20 }));
+    const learning = skills.filter(s => s.is_learning).map(s => ({ name: s.skill_name, level: s.proficiency * 20 }));
+    const skillsHave = editedHave ?? (teaching.length ? teaching : initialSkillsHave);
+    const skillsWant = editedWant ?? (learning.length ? learning : initialSkillsWant);
 
     const handleMarkForDeletion = (skillName: string, type: "have" | "want") => {
         if (type === "have") {

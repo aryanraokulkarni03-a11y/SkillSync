@@ -13,36 +13,14 @@ export const authOptions: NextAuthOptions = {
             async authorize(credentials) {
                 if (!credentials?.email || !credentials?.password) return null;
 
-                // 🟢 DEMO MODE BACKDOOR: Ensure Login Works Even if Backend is Down 🟢
-                console.log("Attempting Login:", credentials?.email); // Debug log for Vercel
-
-                const demoEmail = credentials?.email?.toLowerCase()?.trim() || "";
-                const demoPass = credentials?.password || "";
-
-                if (
-                    // Master Password "kushaan1234" works for ANY @srmap.edu.in email
-                    (demoEmail.endsWith("@srmap.edu.in") && demoPass === "kushaan1234") ||
-                    // OR exact match for defaults
-                    (demoEmail === "kushaan_parekh@srmap.edu.in" && demoPass === "kushaan1234")
-                ) {
-                    console.log("✅ Demo Access Granted");
-                    return {
-                        id: "demo_user_123",
-                        name: "Kushaan Parekh",
-                        email: demoEmail,
-                        image: "/avatars/demo.png",
-                        accessToken: "demo_token_secure_mock"
-                    };
-                }
-
                 try {
                     // Call backend to authenticate
                     // Note: This fetch runs on the Next.js server
-                    const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000'}/auth/login`, {
+                    const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://127.0.0.1:8000'}/auth/login`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
-                            username: credentials.email, // FastAPI OAuth2PasswordRequestForm expects 'username' usually, but custom schema can use email
+                            username: credentials.email,
                             password: credentials.password
                         })
                     });
@@ -73,14 +51,13 @@ export const authOptions: NextAuthOptions = {
         async jwt({ token, user }) {
             if (user) {
                 token.id = user.id;
-                token.accessToken = (user as any).accessToken;
+                if ("accessToken" in user) token.accessToken = user.accessToken;
             }
             return token;
         },
         async session({ session, token }) {
             if (session.user) {
-                (session.user as any).id = token.id;
-                (session.user as any).accessToken = token.accessToken;
+                Object.assign(session.user, { id: token.id, accessToken: token.accessToken });
             }
             return session;
         }
